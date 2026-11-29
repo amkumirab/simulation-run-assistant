@@ -243,3 +243,88 @@ Test exact staged archives, build and replay the final isolated installation,
 inspect staged content and complete commit metadata, then push main and check
 the remote revision and CI. No model changes, new solve, dependency, version
 bump, tag or separate release is included.
+
+## Stored three-receiver WPT study roadmap (2026-11-27)
+
+This extends the application roadmap for the stored Control/Overlap study.
+The November 16 project review is planning input; its counts and expected
+results below are regression targets to verify against the approved bundle,
+not new experimental results. Do not modify MPH files, rerun COMSOL, write
+production queue records, or publish private study material. The existing
+sensor profiles remain an independent exploratory workflow; sensor screening,
+vehicle detection and live coil switching are outside this study roadmap.
+
+### WPT-R1: Open an external study bundle (first update)
+
+Saved-field bundles and geometry sessions already support narrow offline
+imports. Neither is an importer for four-port circuit and campaign results.
+First inventory the existing schemas, units and source identities, then define
+a versioned read-only import in an isolated workspace. Start with the raw 4x4
+complex matrices and their manifest; extend the same view to the 42 recorded
+circuit cases, 14 selected cases, figures and validation evidence references.
+Keep unrecognized or absent evidence explicit.
+
+Accept only bounded, complete inputs with explicit TX/left/center/right port
+identities and matrix order, units, peak/RMS conventions and study/run IDs.
+Check file digests and the declared source-model identity against trusted
+provenance; when the original model is available and supplied for verification,
+hash it read-only, otherwise do not claim a verified model match. Reject path
+escapes, corrupt files and contradictory references without replacing the
+accepted workspace. Label stored table preview separately from any replay.
+
+### WPT-R2: Review three RX choices at one offset (after WPT-R1)
+
+The Series-Series workspace computes accepted two-port cases and Operating
+Envelopes already reports target/derated/unavailable outcomes. Reuse those
+concepts, not the two-port UI as a substitute for a three-choice study view.
+Show left/center/right alongside load power, AC efficiency, TX/RX currents,
+maximum capacitor voltage, open-RX terminal voltages and the binding limit.
+Keep Own tuning and Common tuning separate; preserve frequency, C, load,
+ESR and source settings without hidden retuning.
+
+First display stored values. Add a separately triggered and labeled circuit
+replay only for the declared single-connected-RX topology with other terminal
+currents zero. If replaying open-RX voltages, recover their phasors using the
+corresponding full-matrix rows and consistent conventions; do not infer them
+from the reduced two-port. Recheck all 42 cases and 14 selections at a declared
+tolerance. At x = +140 mm the recorded left RX wins for both layouts but neither
+meets target. A preferred option is not a switched controller or a safe state.
+
+### WPT-R3: Trace each outcome to campaign evidence (after WPT-R1)
+
+Scientific Validation, Reference Validation and Mesh Convergence already
+handle app-managed evidence. Add the separate imported-study linkage from
+each result to the exact run/model revision, stage, criterion, outcome and
+reason. Show operational completion, solver acceptance, mesh/domain checks
+and all-criteria outcomes separately. Check the reported 32/32 matrix, 30/32
+tuned and 12/32 all-criteria counts with their own denominators, and retain
+both center-RX check failures at +140 mm. Circuit agreement must not upgrade
+FEM evidence. Unlinked evidence stays unknown.
+
+### WPT-R4: Compare schematic geometry on locked axes (independent)
+
+Geometry Comparison already maps parts and exports numeric deltas; the
+Inspector independently fits its XZ sketch, and Sensor Placement equalizes
+physical scale within each panel only. Put a paired XZ view in the existing
+Geometry Comparison workspace using its explicit frame and part approvals.
+Test identical X/Z extents and physical scales across panels in mm, including
+after resize, with defined pitch and gap annotations from explicit references.
+Keep unmatched parts and schematic envelope limitations visible. Field color
+locking is a follow-up only for matching quantities, units and compatible
+recorded states/conventions; do not substitute the one-amp test field for an
+operating field or infer interpolated maps from sparse samples.
+
+### WPT-R5: Export selected presentation evidence (after WPT-R2/R3)
+
+Build on existing CSV and self-contained HTML exports. Select approved figures
+and charts with short English captions, then export one self-contained print-
+friendly HTML package; PDF can use printing, and PPTX is not a prerequisite.
+Include fixed conditions, frequency, source identity, circuit settings, assumed
+limits, AC efficiency boundary, and a visible record of failed/missing evidence.
+Keep stored replay, one-amp characterization and operating fields distinct.
+Check report traceability, offline rendering and privacy; no battery, solved
+temperature or certified-safety claims. Geometry panels from WPT-R4 are optional.
+
+At each checkpoint run focused tests, the existing regression suite, and the
+affected desktop/export workflow with authorized local fixtures. Use actual
+captures only if the workflow is exercised and the source is safe to share.

@@ -525,3 +525,32 @@ The final example/documentation index is tested before its commit. Push targets
 origin/main; the final remote revision and CI result are checked after pushing
 and reported in the handoff. This is a source publication, not a version bump,
 tag or separate release.
+
+### Stored three-receiver WPT study backlog (2026-11-27)
+
+- [ ] WPT-R1a: Open a manifest and four-port matrix in a read-only workspace.
+  Test exact ordering, conventions, hashes, model identity and failed-load
+  preservation; verify no COMSOL or queue action in the desktop workflow.
+- [ ] WPT-R1b: Preview stored cases, selections, figures and evidence references.
+  Test complete links and report absent/invalid evidence without fabricating data;
+  check the approved study's 42 cases and 14 selections.
+- [ ] WPT-R2a: Compare the three stored RX choices at each offset and separate
+  tuning modes. Verify the +140 mm left-RX selection without target achievement.
+- [ ] WPT-R2b: Run an explicitly requested offline circuit replay with fixed
+  controls. Verify reduced-port assumptions, open-terminal voltages and
+  agreement with retained cases; leave FEM validation unchanged.
+- [ ] WPT-R3: Link stored results to exact campaign evidence. Test separate stage
+  counts, preserved center-RX failures and unknown evidence states.
+- [ ] Checkpoint: Review the imported study end to end with the approved local
+  bundle, including an incomplete bundle and both tuning modes; run regressions.
+- [ ] WPT-R4a: Preview mapped Control/Overlap bounds side by side on common X/Z
+  axes. Verify dimensions, resize, and explicit pitch/gap annotations.
+- [ ] WPT-R4b: Review whether compatible saved field comparisons support a
+  shared color scale without inventing missing operating-field evidence.
+- [ ] WPT-R5: Export an offline, print-friendly HTML selection of traceable
+  evidence. Verify captions, source distinctions, failed/missing evidence and
+  absence of private paths before any sharing.
+- [ ] Checkpoint: Run focused and full regressions and review the actual desktop
+  views and exported document. Keep packaging and publication separate.
+
+See the stored three-receiver WPT study roadmap in [plan.md](plan.md).
