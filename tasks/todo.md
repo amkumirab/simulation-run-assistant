@@ -528,7 +528,7 @@ tag or separate release.
 
 ### Stored three-receiver WPT study backlog (2026-11-27)
 
-- [ ] WPT-R1a: Open a manifest and four-port matrix in a read-only workspace.
+- [x] WPT-R1a: Open a manifest and four-port matrix in a read-only workspace.
   Test exact ordering, conventions, hashes, model identity and failed-load
   preservation; verify no COMSOL or queue action in the desktop workflow.
 - [ ] WPT-R1b: Preview stored cases, selections, figures and evidence references.
@@ -554,3 +554,11 @@ tag or separate release.
   views and exported document. Keep packaging and publication separate.
 
 See the stored three-receiver WPT study roadmap in [plan.md](plan.md).
+
+WPT-R1a verification (2026-11-29): all 493 Windows tests passed, including the
+native empty/load/error paths and stale verification protection. The wheel
+built and both real +140 mm matrices replayed in the installed native preview
+at two window sizes. Each matrix retained all 16 complex entries at 85 kHz;
+both selected solved model digests matched the declarations independently.
+Private evidence copies remain in ignored local artifacts. No COMSOL process,
+circuit calculation, model modification or production queue change was needed.

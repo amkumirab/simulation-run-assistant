@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- Read-only four-port WPT result preview with explicit port order, checksum
+  and metadata checks, and optional model-file identity verification
 - Portable hypothetical/documented sensor profiles and explicit frequency/axis-B
   limit screening, with unknown bias preserved and no inferred calibration/SNR
 - Native profile editing, draft protection, traceable assessment JSON and actual

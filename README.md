@@ -482,6 +482,13 @@ ordered mesh levels, convergence rules, and report interpretation.
 
 ## Scientific roadmap
 
+Open **Runs > Four-port results** to review a stored WPT impedance matrix
+offline. The workspace checks the bundle's checksum and declared port order,
+frequency and phasor convention before rendering the real and imaginary parts.
+Optional MPH checksum verification checks file identity only. See the
+[four-port bundle guide](docs/WPT_FOURPORT_BUNDLES.md) for the format and
+boundaries; preview does not run COMSOL or validate the FEM result.
+
 For spatial-field review, open **Runs > Field samples**. Import explicitly
 declared complex-field CSV data, define fixed sensor locations/directions and
 compare named scenarios with an exact saved workspace. These are ideal-axis
