@@ -993,6 +993,8 @@ class DesktopApp:
                    command=self._open_model_brief).pack(side="left", padx=8)
         ttk.Button(field_controls, text="Geometry inspector", style="Secondary.TButton",
                    command=self._open_geometry_inspector).pack(side="left")
+        ttk.Button(field_controls, text="Four-port results", style="Secondary.TButton",
+                   command=self._open_fourport_results).pack(side="left", padx=(8, 0))
 
         self.jobs_tree = ttk.Treeview(
             card,
@@ -1339,6 +1341,10 @@ class DesktopApp:
     def _open_geometry_inspector(self) -> None:
         from simulation_assistant.geometry_ui import GeometryDialog
         GeometryDialog(self.root)
+
+    def _open_fourport_results(self):
+        from simulation_assistant.fourport_ui import FourPortResultsDialog
+        return FourPortResultsDialog(self.root)
 
     def _open_design_campaign(self) -> None:
         from simulation_assistant.design_campaign_ui import DesignCampaignDialog
