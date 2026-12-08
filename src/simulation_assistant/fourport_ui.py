@@ -25,6 +25,7 @@ class FourPortResultsDialog:
     def __init__(self, parent):
         self.bundle = None
         self._poll = None
+        self._study_dialog = None
         self.window = tk.Toplevel(parent)
         self.window.title("Stored four-port results")
         self.window.geometry("1040x600")
@@ -49,6 +50,7 @@ class FourPortResultsDialog:
         self.verify_button = ttk.Button(actions, text="Verify model file", style="Secondary.TButton",
                                         command=self.verify_model, state="disabled")
         self.verify_button.pack(side="left", padx=8)
+        ttk.Button(actions, text="Browse stored study", command=self.open_stored_study).pack(side="left")
         ttk.Button(actions, text="Close", command=self.window.destroy).pack(side="right")
         details = ttk.Label(body, textvariable=self.details, style="CardText.TLabel", justify="left")
         details.pack(anchor="w", pady=(10, 4), fill="x")
@@ -74,6 +76,15 @@ class FourPortResultsDialog:
             feedback.configure(wraplength=max(300, event.width - 36)),
         ))
         open_button.focus_set()
+
+    def open_stored_study(self):
+        from simulation_assistant.wpt_stored_study_ui import StoredStudyDialog
+
+        if self._study_dialog is None or not self._study_dialog.window.winfo_exists():
+            self._study_dialog = StoredStudyDialog(self.window)
+        else:
+            self._study_dialog.window.lift()
+        return self._study_dialog
 
     def open_bundle(self) -> bool:
         folder = filedialog.askdirectory(parent=self.window, title="Open a stored four-port bundle")
