@@ -1,14 +1,17 @@
 import csv
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from simulation_assistant.wpt_stored_study import load_stored_study
+from simulation_assistant.wpt_stored_study import load_stored_study, read_stored_figure
 
 
 OWN = "matched_physical_42_states.csv"
 BEST = "matched_physical_best_14.csv"
 COMMON = "matched_common_tuning_84_states.csv"
+EVIDENCE = "presentation_data.json"
 METRICS = (
     "load_W", "AC_input_W", "AC_efficiency_percent", "FEM_loss_W",
     "capacitor_ESR_loss_W", "TX_current_rms_A", "RX_current_rms_A", "source_rms_V",
@@ -40,6 +43,19 @@ def write_study(folder):
                    controls_from=controls) for controls in ("control", "overlap") for row in rows]
     write_csv(folder / COMMON, common)
     return rows, common
+
+
+def write_evidence(folder, rows, common, figure=b""):
+    case = dict(layout="control", pose="x_140", fidelity="stored mesh",
+                model_sha256="a"*64, raw_sha256="b"*64,
+                run=r"C:\private\control_x_140_fine\run", rows=rows,
+                best=rows[0], images={"geometry_side.png": r"C:\private\control_x_140_geometry_side.png"})
+    (folder / EVIDENCE).write_text(json.dumps({
+        "cases": [case], "common": common, "image_provenance": {
+            r"images\control_x_140_geometry_side.png": {
+                "sha256": hashlib.sha256(figure).hexdigest(), "model_sha256": "a"*64}}}),
+        encoding="utf-8")
+    return case
 
 
 class StoredStudyTests(unittest.TestCase):
@@ -78,8 +94,43 @@ class StoredStudyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, OWN):
             load_stored_study(self.folder)
 
-    def test_missing_optional_common_table_is_not_invented(self):
+    def test_missing_optional_tables_are_not_invented(self):
         (self.folder / COMMON).unlink()
         study = load_stored_study(self.folder)
         self.assertIsNone(study.common)
+        self.assertIsNone(study.source_for(study.own[0]))
         self.assertEqual(len(study.selections), 1)
+
+    def test_source_links_require_matching_data_and_never_follow_original_path(self):
+        write_evidence(self.folder, self.rows, self.common)
+        study = load_stored_study(self.folder)
+        source = study.source_for(study.own[0])
+        self.assertEqual(source.run_id, "control_x_140_fine")
+        self.assertEqual(source.raw_sha256, "b"*64)
+        self.assertNotIn("private", repr(source))
+        self.assertIsNotNone(study.source_for(study.common[-1]))
+        doc = json.loads((self.folder / EVIDENCE).read_bytes())
+        doc["cases"][0]["rows"][1]["load_W"] = 123
+        (self.folder / EVIDENCE).write_text(json.dumps(doc), encoding="utf8")
+        study = load_stored_study(self.folder)
+        self.assertIsNone(study.source_for(study.own[1]))
+        self.assertIsNotNone(study.source_for(study.own[0]))
+
+    def test_figure_checksum_missing_file_and_path_boundary(self):
+        from dataclasses import replace
+        from base64 import b64decode
+        png = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jCuoAAAAASUVORK5CYII=")
+        write_evidence(self.folder, self.rows, self.common, png)
+        study = load_stored_study(self.folder)
+        figure = study.source_for(study.own[0]).figures[0]
+        with self.assertRaisesRegex(ValueError, "image"):
+            read_stored_figure(self.folder, figure)
+        images = self.folder / "images"
+        images.mkdir()
+        (images / figure.filename).write_bytes(png)
+        self.assertEqual(read_stored_figure(self.folder, figure), png)
+        (images / figure.filename).write_bytes(png + b" ")
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            read_stored_figure(self.folder, figure)
+        with self.assertRaisesRegex(ValueError, "filename"):
+            read_stored_figure(self.folder, replace(figure, filename="../outside.png"))

@@ -1,24 +1,32 @@
 """Read the stored three-receiver study tables without solving or ranking."""
 import csv
+import hashlib
 import io
 import math
 import re
+import struct
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from types import MappingProxyType
+from typing import Mapping
 
-from simulation_assistant.fourport_bundles import _read_bundle_file
+from simulation_assistant.fourport_bundles import _json_object, _read_bundle_file
 
 OWN_TABLE = "matched_physical_42_states.csv"
 SELECTION_TABLE = "matched_physical_best_14.csv"
 COMMON_TABLE = "matched_common_tuning_84_states.csv"
+EVIDENCE_FILE = "presentation_data.json"
 METRICS = (
     "load_W", "AC_input_W", "AC_efficiency_percent", "FEM_loss_W",
     "capacitor_ESR_loss_W", "TX_current_rms_A", "RX_current_rms_A", "source_rms_V",
     "active_capacitor_max_rms_V", "open_terminal_max_rms_V",
 )
 _IDENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}")
+_DIGEST = re.compile(r"[0-9a-f]{64}")
+_PNG_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}\.png")
 _RX = {"RX-left": 1, "RX-center": 2, "RX-right": 3}
 _LAYOUTS = ("control", "overlap")
+_GEOMETRY = ("geometry_3d.png", "geometry_side.png", "geometry_top.png", "geometry_coils_only.png")
 
 
 @dataclass(frozen=True)
@@ -39,10 +47,30 @@ class StoredCase:
 
 
 @dataclass(frozen=True)
+class StoredFigure:
+    label: str
+    filename: str
+    sha256: str
+
+
+@dataclass(frozen=True)
+class StoredSource:
+    run_id: str | None
+    raw_sha256: str
+    model_sha256: str
+    figures: tuple[StoredFigure, ...]
+
+
+@dataclass(frozen=True)
 class StoredStudy:
     own: tuple[StoredCase, ...]
     selections: tuple[StoredCase, ...]
     common: tuple[StoredCase, ...] | None
+    sources: Mapping[StoredCase, StoredSource]
+    evidence_present: bool
+
+    def source_for(self, row: StoredCase) -> StoredSource | None:
+        return self.sources.get(row)
 
 
 def _valid(value, pattern):
@@ -120,8 +148,90 @@ def _table(folder, name, common=False):
         raise ValueError(f"{name}: {exc}") from exc
 
 
+def _index(rows, key):
+    unique, duplicates = {}, set()
+    for row in rows:
+        k = key(row)
+        if k in unique:
+            duplicates.add(k)
+        unique[k] = row
+    return {k: v for k, v in unique.items() if k not in duplicates}
+
+
+def _evidence_rows(values, common=False):
+    rows = []
+    for value in values if isinstance(values, list) else ():
+        try:
+            rows.append(_row(value, common))
+        except (ValueError, KeyError):
+            continue
+    return _index(rows, lambda row: row.key)
+
+
+def _figures(case, row, image_index):
+    entries = case.get("images")
+    if not isinstance(entries, dict):
+        return ()
+    slots = _GEOMETRY
+    best = case.get("best")
+    if (row.controls_from is None and row.offline_best and isinstance(best, dict)
+            and best.get("receiver") == row.receiver):
+        port = _RX[row.receiver]
+        slots += (f"operating_RX_port_{port}.png", f"air_operating_RX_port_{port}.png")
+    figures = []
+    for slot in slots:
+        value = entries.get(slot)
+        if not isinstance(value, str):
+            continue
+        name = PureWindowsPath(value).name
+        if not _valid(name, _PNG_NAME):
+            continue
+        record = image_index.get("images\\" + name)
+        if (isinstance(record, dict) and record.get("model_sha256") == case["model_sha256"]
+                and _valid(record.get("sha256"), _DIGEST)):
+            figures.append(StoredFigure(slot[:-4].replace("_", " "), name, record["sha256"]))
+    return tuple(figures)
+
+
+def _evidence(folder, own, common):
+    evidence = _json_object(_read_bundle_file(folder, EVIDENCE_FILE, 2 * 1024**2), EVIDENCE_FILE)
+    cases = evidence.get("cases")
+    figures = evidence.get("image_provenance", {})
+    if not isinstance(cases, list) or not isinstance(figures, dict):
+        raise ValueError("Invalid presentation evidence structure")
+    declarations = _index(
+        (case for case in cases if isinstance(case, dict)
+         and isinstance(case.get("layout"), str) and _valid(case.get("pose"), _IDENT)),
+        lambda case: (case["layout"], case["pose"]),
+    )
+    common_rows = _evidence_rows(evidence.get("common"), common=True)
+    grouped = {}
+    for row in (*own, *(common or ())):
+        grouped.setdefault((row.layout, row.pose), []).append(row)
+    links = {}
+    for case_key, group in grouped.items():
+        case = declarations.get(case_key, {})
+        if not all(_valid(case.get(name), _DIGEST) for name in ("model_sha256", "raw_sha256")):
+            continue
+        rows = case.get("rows")
+        matched = _evidence_rows([
+            dict(row, layout=case["layout"], pose=case["pose"], fidelity=case.get("fidelity"))
+            for row in rows if isinstance(row, dict)
+        ] if isinstance(rows, list) else [])
+        run = case.get("run")
+        components = PureWindowsPath(run).parts if isinstance(run, str) else ()
+        run_id = components[-2] if len(components) >= 2 and components[-1].lower() == "run" else None
+        for row in group:
+            candidates = matched if row.controls_from is None else common_rows
+            if candidates.get(row.key) == row:
+                links[row] = StoredSource(run_id if _valid(run_id, _IDENT) else None,
+                                          case["raw_sha256"], case["model_sha256"],
+                                          _figures(case, row, figures))
+    return MappingProxyType(links)
+
+
 def load_stored_study(folder: str | Path) -> StoredStudy:
-    """Load the stored tables from the selected results folder."""
+    """Load the selected results folder; evidence links describe stored claims."""
     root = Path(folder)
     own = _table(root, OWN_TABLE)
     selected = _table(root, SELECTION_TABLE)
@@ -130,4 +240,24 @@ def load_stored_study(folder: str | Path) -> StoredStudy:
     if (not own or set(selected) != set(expected)
             or len({(row.layout, row.pose) for row in selected}) != len(selected)):
         raise ValueError("Stored selection table disagrees with the recorded cases")
-    return StoredStudy(own, selected, common)
+    present = _optional_exists(root, EVIDENCE_FILE)
+    return StoredStudy(own, selected, common, _evidence(root, own, common) if present else MappingProxyType({}),
+                       present)
+
+
+def read_stored_figure(folder: str | Path, figure: StoredFigure) -> bytes:
+    """Read only a verified local PNG copy. Never follow original evidence paths."""
+    if not _valid(figure.filename, _PNG_NAME):
+        raise ValueError("Invalid figure filename")
+    images = Path(folder) / "images"
+    if images.is_symlink() or not images.is_dir() or images.resolve().parent != Path(folder).resolve():
+        raise ValueError("Local image folder is unavailable")
+    raw = _read_bundle_file(images, figure.filename, 8 * 1024**2)
+    if hashlib.sha256(raw).hexdigest() != figure.sha256:
+        raise ValueError("Local image checksum does not match the evidence")
+    if len(raw) < 33 or raw[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR":
+        raise ValueError("Expected a stored PNG image")
+    width, height = struct.unpack(">II", raw[16:24])
+    if not (0 < width <= 8192 and 0 < height <= 8192 and width * height <= 12_000_000):
+        raise ValueError("Stored image dimensions exceed the preview limits")
+    return raw
