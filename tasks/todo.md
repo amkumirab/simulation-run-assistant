@@ -531,7 +531,7 @@ tag or separate release.
 - [x] WPT-R1a: Open a manifest and four-port matrix in a read-only workspace.
   Test exact ordering, conventions, hashes, model identity and failed-load
   preservation; verify no COMSOL or queue action in the desktop workflow.
-- [ ] WPT-R1b: Preview stored cases, selections, figures and evidence references.
+- [x] WPT-R1b: Preview stored cases, selections, figures and evidence references.
   Test complete links and report absent/invalid evidence without fabricating data;
   check the approved study's 42 cases and 14 selections.
 - [ ] WPT-R2a: Compare the three stored RX choices at each offset and separate
@@ -562,3 +562,11 @@ at two window sizes. Each matrix retained all 16 complex entries at 85 kHz;
 both selected solved model digests matched the declarations independently.
 Private evidence copies remain in ignored local artifacts. No COMSOL process,
 circuit calculation, model modification or production queue change was needed.
+
+WPT-R1b verification (2026-12-08): all 501 Windows tests passed. The isolated
+wheel installation displayed the original 42 own-tuning cases, 14 recorded
+selections and 84 common-tuning cases. All 126 case rows matched the declared
+source records and all 84 distinct local figure checksums matched. Native
+checks exercised filters, a real PNG preview, and preservation after a failed
+load. The two +140 mm picks remained recorded as RX-left and derated. No
+results were ranked or recomputed, and no private source files were added.

@@ -488,6 +488,9 @@ frequency and phasor convention before rendering the real and imaginary parts.
 Optional MPH checksum verification checks file identity only. See the
 [four-port bundle guide](docs/WPT_FOURPORT_BUNDLES.md) for the format and
 boundaries; preview does not run COMSOL or validate the FEM result.
+Choose **Browse stored study** from that workspace to filter recorded circuit
+cases and receiver picks, inspect declared run references and preview matching
+local figures without replaying or reranking the results.
 
 For spatial-field review, open **Runs > Field samples**. Import explicitly
 declared complex-field CSV data, define fixed sensor locations/directions and

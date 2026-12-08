@@ -56,10 +56,45 @@ selected file matches the declared digest, not that the FEM result passed
 validation. Without this step, the model digest stays explicitly unverified.
 
 Preview does not check passivity, mesh or convergence, and does not infer
-receiver selection or safe operation. Cases, selection, campaign evidence and
-circuit replay are separate follow-up work.
+receiver selection or safe operation. To review saved circuit tables without
+replay, use **Browse stored study** as described below.
 
 For Python workflows, `load_fourport_bundle(folder)` returns an immutable
 `FourPortBundle` and `verify_fourport_model(bundle, path)` checks the declared
 digest against an explicitly selected file. Invalid or unreadable inputs raise
 `ValueError`. Both functions are in `simulation_assistant.fourport_bundles`.
+
+## Review stored cases and receiver selections
+
+From **Runs > Four-port results > Browse stored study**, choose **Open results
+folder** and select the study's results-table folder (for example
+`03_RESULTS_TABLES`). The browser never opens a model or modifies source files.
+It reads these local exports directly:
+
+| File | Use |
+|---|---|
+| `matched_physical_42_states.csv` | Own-tuning cases, required |
+| `matched_physical_best_14.csv` | Recorded picks, required; must agree with the stored cases and their flags |
+| `matched_common_tuning_84_states.csv` | Common-tuning cases, optional; includes the recorded control source |
+| `presentation_data.json` | Optional declared source and image evidence; rows link only when their displayed values and case identity agree |
+| `images/` | Optional local PNG copies referenced by the evidence |
+
+Use **View** to switch between Own tuning, Recorded selections and Common
+tuning. Layout and pose filters apply to all views; **Controls from** applies
+only to Common tuning. The counts describe loaded rows, not generated cases.
+The common table contains both control-source settings; its 84 rows are a
+separate view, not 84 additional own-tuning cases. A recorded pick and an
+achieved power target are separate facts. Blank numeric values are unavailable,
+not zero. An invalid import keeps the previous study.
+
+Select a row to see its stored AC/RMS metrics and matching declared run and
+checksums. Missing or unmatched sources remain unavailable. Absolute paths
+from the original evidence are never opened. Figure preview uses only a local
+PNG copy with matching figure and model declarations and a matching file
+checksum. Operating figures are shown only for the matching own-tuning pick;
+they are not reused as results for other receivers or common tuning. The
+preview does not establish FEM acceptance or independently validate a run.
+
+The browser does not reinterpret or rerank picks, choose a coil, recalculate a
+circuit, or launch COMSOL. Side-by-side receiver analysis and validation gates
+are separate roadmap steps.
