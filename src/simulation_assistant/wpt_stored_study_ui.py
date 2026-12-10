@@ -24,6 +24,7 @@ class StoredStudyDialog:
         self.visible = ()
         self.figures = ()
         self.figure_window = None
+        self.comparison = None
         win = self.window = tk.Toplevel(parent)
         win.title("Stored WPT study")
         win.geometry("1100x720")
@@ -45,6 +46,9 @@ class StoredStudyDialog:
         actions.pack(fill="x")
         opener = ttk.Button(actions, text="Open results folder", style="Primary.TButton", command=self.open_study)
         opener.pack(side="left")
+        self.compare_button = ttk.Button(actions, text="Compare receivers", command=self.open_receiver_comparison,
+                                         state="disabled")
+        self.compare_button.pack(side="left", padx=8)
         ttk.Button(actions, text="Close", command=win.destroy).pack(side="right")
         filters = ttk.Frame(body)
         filters.pack(fill="x", pady=8)
@@ -96,7 +100,11 @@ class StoredStudyDialog:
             kept = " Previous study retained." if self.study is not None else ""
             self.status.set(f"Import rejected: {exc}.{kept}")
             return False
+        if self.comparison is not None and self.comparison.window.winfo_exists():
+            self.comparison.window.destroy()
+        self.comparison = None
         self.study, self.folder = study, path
+        self.compare_button.state(["!disabled"])
         self.mode.set(_MODES[0])
         for option in (self.layout, self.pose, self.controls):
             option.set(_ALL)
@@ -104,6 +112,24 @@ class StoredStudyDialog:
         self.pose_box.configure(values=(_ALL, *poses))
         self.refresh()
         return True
+
+    def open_receiver_comparison(self):
+        if self.study is None:
+            return None
+        from simulation_assistant.wpt_receiver_comparison_ui import ReceiverComparisonDialog
+
+        selected = self.tree.selection()
+        common = self.mode.get() == _MODES[2]
+        if selected:
+            preferred = self.visible[int(selected[0])].key[:3]
+        else:
+            filters = (self.layout.get(), self.pose.get(), self.controls.get())
+            preferred = tuple(None if value == _ALL else value for value in filters)
+        if self.comparison is None or not self.comparison.window.winfo_exists():
+            self.comparison = ReceiverComparisonDialog(self.window, self.study, common=common, preferred=preferred)
+        else:
+            self.comparison.select_context(common=common, preferred=preferred)
+        return self.comparison
 
     def refresh(self, _event=None):
         if self.study is None:

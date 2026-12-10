@@ -534,7 +534,7 @@ tag or separate release.
 - [x] WPT-R1b: Preview stored cases, selections, figures and evidence references.
   Test complete links and report absent/invalid evidence without fabricating data;
   check the approved study's 42 cases and 14 selections.
-- [ ] WPT-R2a: Compare the three stored RX choices at each offset and separate
+- [x] WPT-R2a: Compare the three stored RX choices at each offset and separate
   tuning modes. Verify the +140 mm left-RX selection without target achievement.
 - [ ] WPT-R2b: Run an explicitly requested offline circuit replay with fixed
   controls. Verify reduced-port assumptions, open-terminal voltages and
@@ -570,3 +570,10 @@ source records and all 84 distinct local figure checksums matched. Native
 checks exercised filters, a real PNG preview, and preservation after a failed
 load. The two +140 mm picks remained recorded as RX-left and derated. No
 results were ranked or recomputed, and no private source files were added.
+
+WPT-R2a verification (2026-12-10): all 509 Windows tests passed. The isolated
+wheel displayed 14 own-tuning and 28 common-tuning comparison contexts from
+the relocated study tables at both tested window sizes. For both layouts at
++140 mm, RX-left remained the recorded pick, derated and below target. The
+common control source remained explicit. Missing receiver rows and unrecorded
+limits were not inferred. All four source file digests remained unchanged.

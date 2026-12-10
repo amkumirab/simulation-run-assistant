@@ -96,5 +96,20 @@ they are not reused as results for other receivers or common tuning. The
 preview does not establish FEM acceptance or independently validate a run.
 
 The browser does not reinterpret or rerank picks, choose a coil, recalculate a
-circuit, or launch COMSOL. Side-by-side receiver analysis and validation gates
-are separate roadmap steps.
+circuit, or launch COMSOL. Circuit replay and validation gates are separate
+roadmap steps.
+
+### Compare the three recorded receiver choices
+
+After loading the study, choose **Compare receivers**. If a browser row is
+selected, the comparison opens at that layout, pose and tuning context. The
+comparison shows one context at a time; **Common tuning** labels the control
+source in each group and never uses Own tuning as a fallback.
+
+Each column is a fixed receiver position. Compare load/input power, AC
+efficiency, RMS currents and voltages, losses, and the declared source run.
+**Recorded selection**, **Power target met**, and **Stored status** are separate
+rows. A missing receiver has no stored row; blank metrics stay **Not recorded**.
+The current table format records the maximum open-receiver terminal voltage,
+not the voltage of each inactive terminal or the binding limit. The comparison
+does not infer either value or report FEM acceptance.

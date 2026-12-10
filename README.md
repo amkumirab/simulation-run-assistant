@@ -491,6 +491,8 @@ boundaries; preview does not run COMSOL or validate the FEM result.
 Choose **Browse stored study** from that workspace to filter recorded circuit
 cases and receiver picks, inspect declared run references and preview matching
 local figures without replaying or reranking the results.
+Use **Compare receivers** to put the three recorded receiver states side by
+side for one layout, pose and tuning context.
 
 For spatial-field review, open **Runs > Field samples**. Import explicitly
 declared complex-field CSV data, define fixed sensor locations/directions and
