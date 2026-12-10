@@ -24,7 +24,8 @@ METRICS = (
 _IDENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}")
 _DIGEST = re.compile(r"[0-9a-f]{64}")
 _PNG_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,119}\.png")
-_RX = {"RX-left": 1, "RX-center": 2, "RX-right": 3}
+RECEIVERS = ("RX-left", "RX-center", "RX-right")
+_RX = {rx: port for port, rx in enumerate(RECEIVERS, start=1)}
 _LAYOUTS = ("control", "overlap")
 _GEOMETRY = ("geometry_3d.png", "geometry_side.png", "geometry_top.png", "geometry_coils_only.png")
 
