@@ -19,6 +19,14 @@ _LEGACY_PEAK = "FEM peak, Pavg=0.5 Re(V conj(I)); external circuit RMS"
 
 
 @dataclass(frozen=True)
+class RawFourPort:
+    ports: tuple[str, ...]
+    frequency_hz: float
+    phasor_convention: str
+    impedance_ohm: tuple[tuple[complex, ...], ...]
+
+
+@dataclass(frozen=True)
 class FourPortBundle:
     """A checked matrix with declared (not independently authenticated) metadata."""
 
@@ -124,23 +132,38 @@ def load_fourport_bundle(folder: str | Path) -> FourPortBundle:
         raise ValueError("Expected positive Hz, ohm impedance and an explicit peak or rms convention")
     matrix_sha = _digest(manifest["matrix_sha256"], "Matrix checksum")
     model_sha = _digest(manifest["model_sha256"], "Declared model checksum")
-    content = _read_bundle_file(directory, _MATRIX, 256 * 1024)
-    if hashlib.sha256(content).hexdigest() != matrix_sha:
-        raise ValueError("Matrix checksum does not match raw_fourport.json")
+    matrix = read_recorded_fourport(directory / _MATRIX, matrix_sha)
+    if matrix.ports != ports:
+        raise ValueError("Matrix port order disagrees with the manifest")
+    if matrix.frequency_hz != frequency:
+        raise ValueError("Matrix frequency disagrees with the manifest")
+    if matrix.phasor_convention != convention:
+        raise ValueError("Matrix phasor convention disagrees with the manifest")
+    return FourPortBundle(study, run, ports, frequency, convention, matrix_sha, model_sha, matrix.impedance_ohm)
+
+
+def read_recorded_fourport(path: str | Path, expected_sha256: str) -> RawFourPort:
+    """Read an explicitly selected raw JSON file against its independent checksum."""
+    file = Path(path)
+    _digest(expected_sha256, "Expected matrix checksum")
+    if file.suffix.lower() != ".json":
+        raise ValueError("Select the recorded raw four-port JSON file")
+    content = _read_bundle_file(file.parent, file.name, 256 * 1024)
+    if hashlib.sha256(content).hexdigest() != expected_sha256:
+        raise ValueError("Matrix checksum does not match the recorded raw file")
     raw = _json_object(content, _MATRIX)
     if raw.get("schema") != "wpt.fourport.v1":
         raise ValueError("Unsupported raw four-port schema")
-    if _port_order(raw.get("ports")) != ports:
-        raise ValueError("Matrix port order disagrees with the manifest")
-    if _number(raw.get("frequency_Hz"), "Matrix frequency") != frequency:
-        raise ValueError("Matrix frequency disagrees with the manifest")
+    ports = _port_order(raw.get("ports"))
+    frequency = _number(raw.get("frequency_Hz"), "Matrix frequency")
     raw_convention = raw.get("phasors")
-    if ("peak" if raw_convention == _LEGACY_PEAK else raw_convention) != convention:
-        raise ValueError("Matrix phasor convention disagrees with the manifest")
+    convention = "peak" if raw_convention == _LEGACY_PEAK else raw_convention
+    if frequency <= 0 or convention not in ("peak", "rms"):
+        raise ValueError("Expected positive matrix frequency and explicit peak or rms phasors")
     real = _matrix(raw.get("z_real_ohm"), "Real impedance")
     imag = _matrix(raw.get("z_imag_ohm"), "Imaginary impedance")
     impedance = tuple(tuple(complex(a, b) for a, b in zip(r, i)) for r, i in zip(real, imag))
-    return FourPortBundle(study, run, ports, frequency, convention, matrix_sha, model_sha, impedance)
+    return RawFourPort(ports, frequency, convention, impedance)
 
 
 def verify_fourport_model(bundle: FourPortBundle, path: str | Path) -> None:

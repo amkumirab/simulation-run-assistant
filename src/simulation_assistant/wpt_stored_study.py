@@ -63,12 +63,22 @@ class StoredSource:
 
 
 @dataclass(frozen=True)
+class StoredTuningControls:
+    frequency_hz: float
+    capacitances_f: tuple[float, ...]
+    load_ohm: float
+    nominal_source_rms_v: float
+    esr_ohm: float
+
+
+@dataclass(frozen=True)
 class StoredStudy:
     own: tuple[StoredCase, ...]
     selections: tuple[StoredCase, ...]
     common: tuple[StoredCase, ...] | None
     sources: Mapping[StoredCase, StoredSource]
     evidence_present: bool
+    tuning_controls: Mapping[str, StoredTuningControls]
 
     def source_for(self, row: StoredCase) -> StoredSource | None:
         return self.sources.get(row)
@@ -194,6 +204,30 @@ def _figures(case, row, image_index):
     return tuple(figures)
 
 
+def _tuning_controls(document):
+    controls = {}
+    if isinstance(document, dict):
+        for layout in _LAYOUTS:
+            data = document.get(layout)
+            if not isinstance(data, dict):
+                continue
+            caps = data.get("capacitances_F")
+            if not isinstance(caps, list) or len(caps) != 4:
+                continue
+            try:
+                caps = tuple(_number(value) for value in caps)
+                frequency, load, nominal_source, esr = (
+                    _number(data[key]) for key in ("frequency_Hz", "load_ohm", "source_rms_V", "esr_ohm")
+                )
+            except (KeyError, ValueError):
+                continue
+            if (any(value is None or value <= 0 for value in (*caps, frequency, load, nominal_source))
+                    or esr is None or esr < 0):
+                continue
+            controls[layout] = StoredTuningControls(frequency, caps, load, nominal_source, esr)
+    return MappingProxyType(controls)
+
+
 def _evidence(folder, own, common):
     evidence = _json_object(_read_bundle_file(folder, EVIDENCE_FILE, 2 * 1024**2), EVIDENCE_FILE)
     cases = evidence.get("cases")
@@ -228,7 +262,7 @@ def _evidence(folder, own, common):
                 links[row] = StoredSource(run_id if _valid(run_id, _IDENT) else None,
                                           case["raw_sha256"], case["model_sha256"],
                                           _figures(case, row, figures))
-    return MappingProxyType(links)
+    return MappingProxyType(links), _tuning_controls(evidence.get("controls"))
 
 
 def load_stored_study(folder: str | Path) -> StoredStudy:
@@ -242,8 +276,8 @@ def load_stored_study(folder: str | Path) -> StoredStudy:
             or len({(row.layout, row.pose) for row in selected}) != len(selected)):
         raise ValueError("Stored selection table disagrees with the recorded cases")
     present = _optional_exists(root, EVIDENCE_FILE)
-    return StoredStudy(own, selected, common, _evidence(root, own, common) if present else MappingProxyType({}),
-                       present)
+    sources, controls = _evidence(root, own, common) if present else (MappingProxyType({}), MappingProxyType({}))
+    return StoredStudy(own, selected, common, sources, present, controls)
 
 
 def read_stored_figure(folder: str | Path, figure: StoredFigure) -> bytes:
