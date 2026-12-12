@@ -95,9 +95,8 @@ checksum. Operating figures are shown only for the matching own-tuning pick;
 they are not reused as results for other receivers or common tuning. The
 preview does not establish FEM acceptance or independently validate a run.
 
-The browser does not reinterpret or rerank picks, choose a coil, recalculate a
-circuit, or launch COMSOL. Circuit replay and validation gates are separate
-roadmap steps.
+The browser does not reinterpret or rerank picks, choose a coil, or launch
+COMSOL. The fixed-control replay below is a separate, explicit action.
 
 ### Compare the three recorded receiver choices
 
@@ -113,3 +112,31 @@ rows. A missing receiver has no stored row; blank metrics stay **Not recorded**.
 The current table format records the maximum open-receiver terminal voltage,
 not the voltage of each inactive terminal or the binding limit. The comparison
 does not infer either value or report FEM acceptance.
+
+### Replay the recorded RX-left operating point at +140 mm
+
+1. Load the results tables with their matching `presentation_data.json`.
+   Open **Compare receivers**, choose **Own tuning** and select either layout
+   at `x_140`.
+2. Select **Replay RX-left**, then explicitly pick the `raw_fourport.json` for
+   that layout and pose from its stored run. The file checksum must match the
+   selected row's declared source; the port order and frequency must match the
+   recorded controls. No path from the presentation JSON is opened.
+3. Review the stored values, replayed values, signed differences and checks
+   in the separate result window. Missing stored values are inconclusive.
+
+This pilot uses the archived layout's frequency, series capacitances, load
+and capacitor ESR. It uses the **recorded operating source voltage** from the
+selected row, not the nominal source voltage. It does not retune, calculate a
+new source limit, rank receivers or modify any stored row. Common tuning and
+other poses and receivers are not enabled for this pilot.
+
+Only TX and RX-left carry current in the circuit. The other receiver terminals
+are open; their individual RMS voltage phasors come from the corresponding
+full impedance rows, using the active RMS currents. The stored maximum
+open-terminal voltage is included in the comparison. The check is an offline
+AC-source-to-AC-load circuit calculation, not a new FEM solve or acceptance.
+The absolute AC power-balance residual divided by input power must be at most
+`1e-8`. Each difference must be at most
+`max(1e-8, 1e-8 * abs(stored))` in the displayed unit, with the absolute floor
+covering values near zero.

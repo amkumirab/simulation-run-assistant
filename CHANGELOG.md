@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- Fixed-control replay of the stored +140 mm RX-left operating points, with
+  separate recorded/replayed results and calculated open-terminal voltages
 - Side-by-side comparison of three stored WPT receiver states, with separate
   tuning contexts and explicit missing data
 - Read-only WPT study tables with layout, pose and control-source filters,

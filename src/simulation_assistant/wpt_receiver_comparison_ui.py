@@ -1,9 +1,10 @@
 """Inspect left, center, and right receivers under one recorded tuning context."""
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, ttk
 
 from simulation_assistant.geometry_comparison_widgets import table
 from simulation_assistant.wpt_receiver_comparison import receiver_comparisons
+from simulation_assistant.wpt_receiver_replay import replay_recorded_rx_left, replay_unavailable_reason
 from simulation_assistant.wpt_stored_study import METRICS, RECEIVERS
 
 
@@ -56,6 +57,7 @@ class ReceiverComparisonDialog:
         }
         self.current = None
         self.groups = ()
+        self.replay_dialog = None
         win = self.window = tk.Toplevel(parent)
         win.title("Compare stored WPT receivers")
         win.geometry("990x650")
@@ -65,6 +67,7 @@ class ReceiverComparisonDialog:
         self.mode = tk.StringVar(win, _COMMON if common else _OWN)
         self.group = tk.StringVar(win)
         self.summary = tk.StringVar(win)
+        self.replay_status = tk.StringVar(win)
         body = ttk.Frame(win, style="Card.TFrame", padding=18)
         body.pack(fill="both", expand=True)
         ttk.Label(body, text="Compare stored WPT receivers", style="CardTitle.TLabel").pack(anchor="w")
@@ -94,7 +97,16 @@ class ReceiverComparisonDialog:
                            "voltages. The open-RX row shows only the stored maximum.",
                            style="CardText.TLabel", justify="left")
         notice.pack(fill="x", pady=(4, 0))
-        body.bind("<Configure>", lambda event: notice.configure(wraplength=max(300, event.width - 36)))
+        replay_actions = ttk.Frame(body)
+        replay_actions.pack(fill="x", pady=(6, 0))
+        self.replay_button = ttk.Button(replay_actions, text="Replay RX-left", command=self.replay_left)
+        self.replay_button.pack(side="left")
+        status = ttk.Label(replay_actions, textvariable=self.replay_status, style="CardText.TLabel", justify="left")
+        status.pack(side="left", fill="x", expand=True, padx=(8, 0))
+        body.bind("<Configure>", lambda event: (
+            notice.configure(wraplength=max(300, event.width - 36)),
+            status.configure(wraplength=max(250, event.width - 180)),
+        ))
         self.change_mode(preferred=preferred)
         mode.focus_set()
 
@@ -126,6 +138,10 @@ class ReceiverComparisonDialog:
     def render(self, _event=None):
         index = self.group_box.current()
         self.current = self.groups[index] if 0 <= index < len(self.groups) else None
+        left = self.current.receivers[0] if self.current else None
+        reason = replay_unavailable_reason(self.study, left)
+        self.replay_button.state(["disabled" if reason else "!disabled"])
+        self.replay_status.set(reason or "Select the matching raw four-port JSON to compare with the stored point.")
         self.tree.delete(*self.tree.get_children())
         if self.current is None:
             self.summary.set(f"{self.mode.get()} unavailable: no stored rows for this mode.")
@@ -136,3 +152,30 @@ class ReceiverComparisonDialog:
         columns = tuple(_cells(self.study, row) for row in group.receivers)
         for key, label in _FIELDS:
             self.tree.insert("", "end", iid=key, values=(label, *(col.get(key, _MISSING) for col in columns)))
+
+    def replay_left(self) -> bool:
+        group = self.current
+        left = group.receivers[0] if group else None
+        reason = replay_unavailable_reason(self.study, left)
+        if reason is not None:
+            self.replay_status.set(reason)
+            return False
+        path = filedialog.askopenfilename(parent=self.window, title="Select the recorded raw four-port matrix",
+                                          filetypes=[("Raw four-port JSON", "*.json")])
+        if not path or not self.window.winfo_exists():
+            return False
+        if self.current is not group:
+            self.replay_status.set("The comparison changed. Select the input again.")
+            return False
+        try:
+            result = replay_recorded_rx_left(self.study, left, path)
+        except ValueError as exc:
+            self.replay_status.set(f"Replay unavailable: {exc}")
+            return False
+        from simulation_assistant.wpt_receiver_replay_ui import ReceiverReplayDialog
+
+        if self.replay_dialog is not None and self.replay_dialog.window.winfo_exists():
+            self.replay_dialog.window.destroy()
+        self.replay_dialog = ReceiverReplayDialog(self.window, result, _LABELS, self.study.source_for(left))
+        self.replay_status.set("Replay completed. See the separate comparison window.")
+        return True

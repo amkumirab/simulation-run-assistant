@@ -493,6 +493,8 @@ cases and receiver picks, inspect declared run references and preview matching
 local figures without replaying or reranking the results.
 Use **Compare receivers** to put the three recorded receiver states side by
 side for one layout, pose and tuning context.
+The **Replay RX-left** pilot checks one stored +140 mm Own tuning operating
+point against an explicitly selected source matrix, without invoking COMSOL.
 
 For spatial-field review, open **Runs > Field samples**. Import explicitly
 declared complex-field CSV data, define fixed sensor locations/directions and

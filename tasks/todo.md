@@ -539,6 +539,10 @@ tag or separate release.
 - [ ] WPT-R2b: Run an explicitly requested offline circuit replay with fixed
   controls. Verify reduced-port assumptions, open-terminal voltages and
   agreement with retained cases; leave FEM validation unchanged.
+  - [x] Pilot: replay the recorded Own tuning RX-left point at +140 mm in
+    both layouts with the exact source matrix and operating voltage.
+  - [ ] Extend the replay and its verification to the remaining stored cases
+    and selections.
 - [ ] WPT-R3: Link stored results to exact campaign evidence. Test separate stage
   counts, preserved center-RX failures and unknown evidence states.
 - [ ] Checkpoint: Review the imported study end to end with the approved local
@@ -577,3 +581,10 @@ the relocated study tables at both tested window sizes. For both layouts at
 +140 mm, RX-left remained the recorded pick, derated and below target. The
 common control source remained explicit. Missing receiver rows and unrecorded
 limits were not inferred. All four source file digests remained unchanged.
+
+WPT-R2b pilot verification (2026-12-12): all 516 Windows tests passed. The
+isolated wheel replayed both stored +140 mm RX-left cases and all ten
+comparison fields matched the stated tolerance. Both AC power balances
+closed within 1e-8. The desktop rejected the other layout's raw matrix and
+preserved the accepted results. The source digests, stored outcomes, FEM
+acceptance and job queue remained unchanged.
