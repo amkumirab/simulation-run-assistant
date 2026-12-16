@@ -1,4 +1,4 @@
-"""Replay the recorded +140 mm left-receiver operating point without retuning."""
+"""Replay a recorded Own tuning receiver operating point without retuning."""
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,9 +45,9 @@ class ReceiverReplay:
 
 
 def replay_unavailable_reason(study: StoredStudy, row: StoredCase | None) -> str | None:
-    if (row is None or row.pose != "x_140" or row.receiver != "RX-left"
+    if (row is None or row.receiver not in RECEIVERS
             or row.controls_from is not None or row not in study.own):
-        return "Replay is available only for stored Own tuning at +140 mm, RX-left."
+        return "Replay requires a recorded Own tuning receiver row."
     if row.status == "unavailable":
         return "The recorded operating point is unavailable."
     if study.source_for(row) is None:
@@ -60,7 +60,7 @@ def replay_unavailable_reason(study: StoredStudy, row: StoredCase | None) -> str
     return None
 
 
-def replay_recorded_rx_left(study: StoredStudy, row: StoredCase, raw_path: str | Path) -> ReceiverReplay:
+def replay_recorded_receiver(study: StoredStudy, row: StoredCase, raw_path: str | Path) -> ReceiverReplay:
     """Compare a source-checked local matrix with the stored operating point."""
     reason = replay_unavailable_reason(study, row)
     if reason is not None:
@@ -73,7 +73,8 @@ def replay_recorded_rx_left(study: StoredStudy, row: StoredCase, raw_path: str |
         raise ValueError("Matrix frequency does not match the recorded controls")
 
     voltage = row.metrics[METRICS.index("source_rms_V")]
-    c_tx, c_rx, _, _ = tuning.capacitances_f
+    active = _PORTS.index(row.receiver)
+    c_tx, c_rx = tuning.capacitances_f[0], tuning.capacitances_f[active]
     controls = SeriesSeriesControls(tuning.frequency_hz, c_tx, c_rx, tuning.load_ohm,
                                     voltage, tuning.esr_ohm)
     z = matrix.impedance_ohm
@@ -81,13 +82,15 @@ def replay_recorded_rx_left(study: StoredStudy, row: StoredCase, raw_path: str |
     try:
         # Impedance V/I is unchanged by a consistent peak-to-RMS conversion.
         # The existing two-port solver uses RMS source voltage and RMS currents.
-        two_port = TwoPortData(matrix.frequency_hz, z[0][0].imag / omega, z[1][1].imag / omega,
-                               z[0][1].imag / omega, z[1][0].imag / omega,
-                               z[0][0].real, z[1][1].real, z[0][1].real, z[1][0].real)
+        tx, rx, tx_rx, rx_tx = z[0][0], z[active][active], z[0][active], z[active][0]
+        two_port = TwoPortData(matrix.frequency_hz, tx.imag / omega, rx.imag / omega,
+                               tx_rx.imag / omega, rx_tx.imag / omega,
+                               tx.real, rx.real, tx_rx.real, rx_tx.real)
         point = solve_with_controls(two_port, controls)
         i_tx, i_rx = complex(*point.primary_current_complex_a), complex(*point.secondary_current_complex_a)
         # Inactive terminals carry zero current; use their original full-matrix rows.
-        open_voltages = tuple((_PORTS[p], z[p][0] * i_tx + z[p][1] * i_rx) for p in (2, 3))
+        open_voltages = tuple((_PORTS[p], z[p][0] * i_tx + z[p][active] * i_rx)
+                              for p in range(1, len(_PORTS)) if p != active)
         replayed = {
             "load_W": point.load_ac_w,
             "AC_input_W": point.input_ac_w,
@@ -108,3 +111,10 @@ def replay_recorded_rx_left(study: StoredStudy, row: StoredCase, raw_path: str |
     differences = tuple(ReplayDifference(name, recorded, replayed[name])
                         for name, recorded in zip(METRICS, row.metrics))
     return ReceiverReplay(row, controls, tuning.nominal_source_rms_v, point, open_voltages, differences)
+
+
+def replay_recorded_rx_left(study: StoredStudy, row: StoredCase, raw_path: str | Path) -> ReceiverReplay:
+    """Compatibility entry point for the original +140 mm RX-left pilot."""
+    if row.pose != "x_140" or row.receiver != "RX-left":
+        raise ValueError("This entry point is limited to +140 mm, RX-left")
+    return replay_recorded_receiver(study, row, raw_path)

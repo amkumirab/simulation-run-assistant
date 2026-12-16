@@ -13,7 +13,7 @@ def _number(value):
 class ReceiverReplayDialog:
     def __init__(self, parent, replay, labels, source):
         win = self.window = tk.Toplevel(parent)
-        win.title("Recorded RX-left circuit replay")
+        win.title("Recorded receiver circuit replay")
         win.geometry("990x650")
         win.minsize(800, 490)
         win.transient(parent)
@@ -27,7 +27,7 @@ class ReceiverReplayDialog:
         ))
         body = ttk.Frame(win, style="Card.TFrame", padding=18)
         body.pack(fill="both", expand=True)
-        ttk.Label(body, text=f"{row.layout.title()} | +140 mm | RX-left | Own tuning",
+        ttk.Label(body, text=f"{row.layout.title()} | {row.pose} | {row.receiver} | Own tuning",
                   style="CardTitle.TLabel").pack(anchor="w")
         ttk.Label(body, text="Fixed-control AC circuit only. Stored status and FEM evidence are unchanged.",
                   style="CardText.TLabel").pack(anchor="w", pady=(4, 8))
@@ -35,7 +35,7 @@ class ReceiverReplayDialog:
             f"Run: {source.run_id or 'Not recorded'} | Stored status: {row.status}\n"
             f"Frequency: {_number(c.frequency_hz)} Hz | Load: {_number(c.load_ohm)} ohm | "
             f"Capacitor ESR: {_number(c.capacitor_esr_each_ohm)} ohm each\n"
-            f"TX C: {_number(c.primary_capacitance_f)} F | RX-left C: {_number(c.secondary_capacitance_f)} F\n"
+            f"TX C: {_number(c.primary_capacitance_f)} F | {row.receiver} C: {_number(c.secondary_capacitance_f)} F\n"
             f"Replay source: {_number(c.source_rms_v)} V RMS | "
             f"Nominal source (not used): {_number(replay.nominal_source_rms_v)} V RMS"
         )

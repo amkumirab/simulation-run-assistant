@@ -113,25 +113,26 @@ The current table format records the maximum open-receiver terminal voltage,
 not the voltage of each inactive terminal or the binding limit. The comparison
 does not infer either value or report FEM acceptance.
 
-### Replay the recorded RX-left operating point at +140 mm
+### Replay recorded Own tuning operating points
 
 1. Load the results tables with their matching `presentation_data.json`.
-   Open **Compare receivers**, choose **Own tuning** and select either layout
-   at `x_140`.
-2. Select **Replay RX-left**, then explicitly pick the `raw_fourport.json` for
+   Open **Compare receivers**, choose **Own tuning**, and select a layout,
+   pose, and **Replay receiver**.
+2. Select **Replay selected**, then explicitly pick the `raw_fourport.json` for
    that layout and pose from its stored run. The file checksum must match the
    selected row's declared source; the port order and frequency must match the
    recorded controls. No path from the presentation JSON is opened.
 3. Review the stored values, replayed values, signed differences and checks
-   in the separate result window. Missing stored values are inconclusive.
+   in the separate result window. Missing stored values or replay inputs
+   prevent a full match.
 
-This pilot uses the archived layout's frequency, series capacitances, load
+The replay uses the archived layout's frequency, series capacitances, load
 and capacitor ESR. It uses the **recorded operating source voltage** from the
 selected row, not the nominal source voltage. It does not retune, calculate a
-new source limit, rank receivers or modify any stored row. Common tuning and
-other poses and receivers are not enabled for this pilot.
+new source limit, rank receivers or modify any stored row. Common tuning is
+separate and is not replayed by this workflow.
 
-Only TX and RX-left carry current in the circuit. The other receiver terminals
+Only TX and the chosen receiver carry current. The other receiver terminals
 are open; their individual RMS voltage phasors come from the corresponding
 full impedance rows, using the active RMS currents. The stored maximum
 open-terminal voltage is included in the comparison. The check is an offline

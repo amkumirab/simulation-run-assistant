@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from simulation_assistant.wpt_receiver_replay import replay_recorded_rx_left
+from simulation_assistant.wpt_receiver_replay import replay_recorded_receiver
 from simulation_assistant.wpt_stored_study import load_stored_study
 from test_wpt_stored_study import BEST, EVIDENCE, METRICS, OWN, write_csv
 
@@ -40,7 +40,7 @@ class ReceiverReplayTests(unittest.TestCase):
 
     def replay(self, raw):
         study = load_stored_study(self.folder)
-        return replay_recorded_rx_left(study, study.own[0], raw)
+        return replay_recorded_receiver(study, study.own[0], raw)
 
     def test_uses_recorded_operating_source_and_full_matrix_for_open_rx(self):
         replay = self.replay(write_replay_fixture(self.folder))
@@ -69,6 +69,26 @@ class ReceiverReplayTests(unittest.TestCase):
         load = next(item for item in replay.differences if item.metric == "load_W")
         self.assertIsNone(load.delta)
         self.assertAlmostEqual(load.replayed, 2.0)
+
+    def test_center_receiver_at_another_pose_uses_its_own_matrix_column(self):
+        raw = write_replay_fixture(self.folder)
+        from csv import DictReader
+        with (self.folder / OWN).open(encoding="utf-8", newline="") as stream:
+            row = next(DictReader(stream))
+        row.update(pose="nominal", receiver="RX-center")
+        for field in METRICS:
+            if field != "source_rms_V":
+                row[field] = ""
+        write_csv(self.folder / OWN, [row])
+        write_csv(self.folder / BEST, [row])
+        evidence = json.loads((self.folder / EVIDENCE).read_bytes())
+        evidence["cases"][0].update(pose="nominal", rows=[row])
+        (self.folder / EVIDENCE).write_text(json.dumps(evidence), encoding="utf-8")
+        replay = self.replay(raw)
+        self.assertAlmostEqual(replay.point.load_ac_w, 128 / 49)
+        self.assertAlmostEqual(replay.point.secondary_current_rms_a, 8 / 7)
+        self.assertAlmostEqual(dict(replay.open_terminal_phasors_v)["RX-left"], 12j / 7)
+        self.assertEqual(dict(replay.open_terminal_phasors_v)["RX-right"], 0j)
 
     def test_rejects_tampered_matrix_even_if_still_valid_json(self):
         raw = write_replay_fixture(self.folder)

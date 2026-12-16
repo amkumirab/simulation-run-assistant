@@ -56,14 +56,14 @@ class ReceiverReplayDesktopTests(unittest.TestCase):
     def test_cancel_checksum_failure_and_unsupported_mode_do_not_replace_results(self):
         view, raw = self.open_comparison()
         with patch("tkinter.filedialog.askopenfilename", return_value=""):
-            self.assertFalse(view.replay_left())
+            self.assertFalse(view.replay_selected())
         self.assertIsNone(view.replay_dialog)
         with patch("tkinter.filedialog.askopenfilename", return_value=str(raw)):
-            self.assertTrue(view.replay_left())
+            self.assertTrue(view.replay_selected())
         previous = view.replay_dialog
         raw.write_bytes(raw.read_bytes() + b"\n")
         with patch("tkinter.filedialog.askopenfilename", return_value=str(raw)):
-            self.assertFalse(view.replay_left())
+            self.assertFalse(view.replay_selected())
         self.assertIs(view.replay_dialog, previous)
         self.assertIn("checksum", view.replay_status.get())
         view.mode.set("Common tuning")

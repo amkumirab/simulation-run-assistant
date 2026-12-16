@@ -4,7 +4,7 @@ from tkinter import filedialog, ttk
 
 from simulation_assistant.geometry_comparison_widgets import table
 from simulation_assistant.wpt_receiver_comparison import receiver_comparisons
-from simulation_assistant.wpt_receiver_replay import replay_recorded_rx_left, replay_unavailable_reason
+from simulation_assistant.wpt_receiver_replay import replay_recorded_receiver, replay_unavailable_reason
 from simulation_assistant.wpt_stored_study import METRICS, RECEIVERS
 
 
@@ -69,6 +69,7 @@ class ReceiverComparisonDialog:
         self.summary = tk.StringVar(win)
         self.replay_status = tk.StringVar(win)
         body = ttk.Frame(win, style="Card.TFrame", padding=18)
+        self.receiver = tk.StringVar(win, RECEIVERS[0])
         body.pack(fill="both", expand=True)
         ttk.Label(body, text="Compare stored WPT receivers", style="CardTitle.TLabel").pack(anchor="w")
         ttk.Label(body, text="One geometry and tuning context at a time. No reranking or FEM acceptance.",
@@ -99,13 +100,18 @@ class ReceiverComparisonDialog:
         notice.pack(fill="x", pady=(4, 0))
         replay_actions = ttk.Frame(body)
         replay_actions.pack(fill="x", pady=(6, 0))
-        self.replay_button = ttk.Button(replay_actions, text="Replay RX-left", command=self.replay_left)
+        ttk.Label(replay_actions, text="Replay receiver").pack(side="left")
+        self.receiver_box = ttk.Combobox(replay_actions, textvariable=self.receiver, values=RECEIVERS,
+                                         state="readonly", width=12)
+        self.receiver_box.pack(side="left", padx=6)
+        self.receiver_box.bind("<<ComboboxSelected>>", self._refresh_replay)
+        self.replay_button = ttk.Button(replay_actions, text="Replay selected", command=self.replay_selected)
         self.replay_button.pack(side="left")
-        status = ttk.Label(replay_actions, textvariable=self.replay_status, style="CardText.TLabel", justify="left")
-        status.pack(side="left", fill="x", expand=True, padx=(8, 0))
+        status = ttk.Label(body, textvariable=self.replay_status, style="CardText.TLabel", justify="left")
+        status.pack(fill="x", pady=(3, 0))
         body.bind("<Configure>", lambda event: (
             notice.configure(wraplength=max(300, event.width - 36)),
-            status.configure(wraplength=max(250, event.width - 180)),
+            status.configure(wraplength=max(250, event.width - 36)),
         ))
         self.change_mode(preferred=preferred)
         mode.focus_set()
@@ -138,10 +144,7 @@ class ReceiverComparisonDialog:
     def render(self, _event=None):
         index = self.group_box.current()
         self.current = self.groups[index] if 0 <= index < len(self.groups) else None
-        left = self.current.receivers[0] if self.current else None
-        reason = replay_unavailable_reason(self.study, left)
-        self.replay_button.state(["disabled" if reason else "!disabled"])
-        self.replay_status.set(reason or "Select the matching raw four-port JSON to compare with the stored point.")
+        self._refresh_replay()
         self.tree.delete(*self.tree.get_children())
         if self.current is None:
             self.summary.set(f"{self.mode.get()} unavailable: no stored rows for this mode.")
@@ -153,10 +156,22 @@ class ReceiverComparisonDialog:
         for key, label in _FIELDS:
             self.tree.insert("", "end", iid=key, values=(label, *(col.get(key, _MISSING) for col in columns)))
 
-    def replay_left(self) -> bool:
+    def _selected_receiver(self):
+        if self.current and self.receiver.get() in RECEIVERS:
+            return self.current.receivers[RECEIVERS.index(self.receiver.get())]
+        return None
+
+    def _refresh_replay(self, _event=None):
+        own = self.mode.get() == _OWN
+        self.receiver_box.configure(state="readonly" if own and self.current else "disabled")
+        reason = replay_unavailable_reason(self.study, self._selected_receiver())
+        self.replay_button.state(["disabled" if reason else "!disabled"])
+        self.replay_status.set(reason or "Select the matching raw four-port JSON to compare with the stored point.")
+
+    def replay_selected(self) -> bool:
         group = self.current
-        left = group.receivers[0] if group else None
-        reason = replay_unavailable_reason(self.study, left)
+        row = self._selected_receiver()
+        reason = replay_unavailable_reason(self.study, row)
         if reason is not None:
             self.replay_status.set(reason)
             return False
@@ -164,11 +179,11 @@ class ReceiverComparisonDialog:
                                           filetypes=[("Raw four-port JSON", "*.json")])
         if not path or not self.window.winfo_exists():
             return False
-        if self.current is not group:
+        if self.current is not group or self._selected_receiver() is not row:
             self.replay_status.set("The comparison changed. Select the input again.")
             return False
         try:
-            result = replay_recorded_rx_left(self.study, left, path)
+            result = replay_recorded_receiver(self.study, row, path)
         except ValueError as exc:
             self.replay_status.set(f"Replay unavailable: {exc}")
             return False
@@ -176,6 +191,6 @@ class ReceiverComparisonDialog:
 
         if self.replay_dialog is not None and self.replay_dialog.window.winfo_exists():
             self.replay_dialog.window.destroy()
-        self.replay_dialog = ReceiverReplayDialog(self.window, result, _LABELS, self.study.source_for(left))
+        self.replay_dialog = ReceiverReplayDialog(self.window, result, _LABELS, self.study.source_for(row))
         self.replay_status.set("Replay completed. See the separate comparison window.")
         return True
