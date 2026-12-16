@@ -493,8 +493,10 @@ cases and receiver picks, inspect declared run references and preview matching
 local figures without replaying or reranking the results.
 Use **Compare receivers** to put the three recorded receiver states side by
 side for one layout, pose and tuning context.
-The **Replay RX-left** pilot checks one stored +140 mm Own tuning operating
-point against an explicitly selected source matrix, without invoking COMSOL.
+In **Own tuning**, **Replay selected** checks a recorded operating point for
+the chosen receiver against its source matrix. **Audit Own tuning** checks the
+study in batch, flags missing evidence, and can save a CSV without invoking
+COMSOL. See the [replay and audit guide](docs/WPT_FOURPORT_BUNDLES.md#replay-recorded-own-tuning-operating-points).
 
 For spatial-field review, open **Runs > Field samples**. Import explicitly
 declared complex-field CSV data, define fixed sensor locations/directions and

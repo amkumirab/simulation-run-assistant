@@ -58,6 +58,7 @@ class ReceiverComparisonDialog:
         self.current = None
         self.groups = ()
         self.replay_dialog = None
+        self.audit_dialog = None
         win = self.window = tk.Toplevel(parent)
         win.title("Compare stored WPT receivers")
         win.geometry("990x650")
@@ -68,8 +69,8 @@ class ReceiverComparisonDialog:
         self.group = tk.StringVar(win)
         self.summary = tk.StringVar(win)
         self.replay_status = tk.StringVar(win)
-        body = ttk.Frame(win, style="Card.TFrame", padding=18)
         self.receiver = tk.StringVar(win, RECEIVERS[0])
+        body = ttk.Frame(win, style="Card.TFrame", padding=18)
         body.pack(fill="both", expand=True)
         ttk.Label(body, text="Compare stored WPT receivers", style="CardTitle.TLabel").pack(anchor="w")
         ttk.Label(body, text="One geometry and tuning context at a time. No reranking or FEM acceptance.",
@@ -107,6 +108,8 @@ class ReceiverComparisonDialog:
         self.receiver_box.bind("<<ComboboxSelected>>", self._refresh_replay)
         self.replay_button = ttk.Button(replay_actions, text="Replay selected", command=self.replay_selected)
         self.replay_button.pack(side="left")
+        self.audit_button = ttk.Button(replay_actions, text="Audit Own tuning", command=self.open_replay_audit)
+        self.audit_button.pack(side="left", padx=8)
         status = ttk.Label(body, textvariable=self.replay_status, style="CardText.TLabel", justify="left")
         status.pack(fill="x", pady=(3, 0))
         body.bind("<Configure>", lambda event: (
@@ -163,6 +166,7 @@ class ReceiverComparisonDialog:
 
     def _refresh_replay(self, _event=None):
         own = self.mode.get() == _OWN
+        self.audit_button.state(["!disabled" if own and self.study.own else "disabled"])
         self.receiver_box.configure(state="readonly" if own and self.current else "disabled")
         reason = replay_unavailable_reason(self.study, self._selected_receiver())
         self.replay_button.state(["disabled" if reason else "!disabled"])
@@ -193,4 +197,18 @@ class ReceiverComparisonDialog:
             self.replay_dialog.window.destroy()
         self.replay_dialog = ReceiverReplayDialog(self.window, result, _LABELS, self.study.source_for(row))
         self.replay_status.set("Replay completed. See the separate comparison window.")
+        return True
+
+    def open_replay_audit(self) -> bool:
+        if self.mode.get() != _OWN or not self.study.own:
+            return False
+        if self.audit_dialog is not None and self.audit_dialog.window.winfo_exists():
+            self.audit_dialog.window.lift()
+            return True
+        folder = filedialog.askdirectory(parent=self.window, title="Select a local evidence archive")
+        if not folder or not self.window.winfo_exists() or self.mode.get() != _OWN:
+            return False
+        from simulation_assistant.wpt_replay_audit_ui import ReplayAuditDialog
+
+        self.audit_dialog = ReplayAuditDialog(self.window, self.study, folder, _LABELS)
         return True

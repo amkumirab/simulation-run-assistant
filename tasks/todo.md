@@ -536,13 +536,13 @@ tag or separate release.
   check the approved study's 42 cases and 14 selections.
 - [x] WPT-R2a: Compare the three stored RX choices at each offset and separate
   tuning modes. Verify the +140 mm left-RX selection without target achievement.
-- [ ] WPT-R2b: Run an explicitly requested offline circuit replay with fixed
+- [x] WPT-R2b: Run an explicitly requested offline circuit replay with fixed
   controls. Verify reduced-port assumptions, open-terminal voltages and
   agreement with retained cases; leave FEM validation unchanged.
   - [x] Pilot: replay the recorded Own tuning RX-left point at +140 mm in
     both layouts with the exact source matrix and operating voltage.
-  - [ ] Extend the replay and its verification to the remaining stored cases
-    and selections.
+  - [x] Extend the replay to all recorded Own tuning receiver cases and verify
+    the recorded selections without recomputing them.
 - [ ] WPT-R3: Link stored results to exact campaign evidence. Test separate stage
   counts, preserved center-RX failures and unknown evidence states.
 - [ ] Checkpoint: Review the imported study end to end with the approved local
@@ -588,3 +588,11 @@ comparison fields matched the stated tolerance. Both AC power balances
 closed within 1e-8. The desktop rejected the other layout's raw matrix and
 preserved the accepted results. The source digests, stored outcomes, FEM
 acceptance and job queue remained unchanged.
+
+WPT-R2b extension verification (2026-12-16): all 521 Windows tests passed.
+The installed desktop replayed RX-center at +140 mm and audited all 42
+Own tuning cases across Control and Overlap. All 42 cases, including all
+14 recorded picks, matched. The offset-only archive correctly yielded 36
+matches and six incomplete cases across the two nominal groups. The full
+CSV retained all 42 rows even with the recorded-pick filter active. No
+source file digests, FEM acceptance decisions, or job records changed.

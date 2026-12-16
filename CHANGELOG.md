@@ -8,6 +8,8 @@ All notable changes to this project are documented in this file.
 
 - Fixed-control replay for any recorded Own tuning receiver, with separate
   recorded/replayed results and calculated open-terminal voltages
+- Batch Own tuning replay audit with source checksum matching, recorded-pick
+  filtering, and CSV export
 - Side-by-side comparison of three stored WPT receiver states, with separate
   tuning contexts and explicit missing data
 - Read-only WPT study tables with layout, pose and control-source filters,

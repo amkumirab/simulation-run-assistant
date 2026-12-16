@@ -141,3 +141,27 @@ The absolute AC power-balance residual divided by input power must be at most
 `1e-8`. Each difference must be at most
 `max(1e-8, 1e-8 * abs(stored))` in the displayed unit, with the absolute floor
 covering values near zero.
+
+### Audit all recorded Own tuning cases
+
+1. In **Compare receivers > Own tuning**, select **Audit Own tuning** and
+   choose a local archive folder containing the source matrices. If nominal
+   and offset runs are in separate subfolders, select their shared parent.
+   The scan considers files named `raw_fourport.json` up to seven directory
+   levels below the chosen folder, subject to file and scan limits. It uses
+   checksums, not folder names, to pair matrices with rows.
+2. Review **Match**, **Different**, and **Incomplete**. A match passes all
+   recorded-value and balance checks. A difference means a calculated value
+   disagrees with a stored value. An incomplete row lacks usable evidence,
+   replay inputs, reference values, or a valid circuit result.
+   Recorded picks are counted separately and can be filtered without
+   recalculating receiver selection. On the full reference study, expect 42
+   case rows and 14 recorded picks.
+3. Use **Save full CSV** to write the full audit, even when the on-screen view
+   is filtered. The export preserves recorded target and selection flags and
+   includes signed differences where available. It omits archive paths and
+   will not overwrite an existing file.
+
+The audit reads the archive and does not change models, recorded results, or
+the run queue. Treat the exported numerical data as study results when
+deciding whether to share it.

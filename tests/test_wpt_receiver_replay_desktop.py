@@ -1,4 +1,5 @@
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -69,4 +70,23 @@ class ReceiverReplayDesktopTests(unittest.TestCase):
         view.mode.set("Common tuning")
         view.change_mode()
         self.assertTrue(view.replay_button.instate(["disabled"]))
+        self.assertFalse(self.errors)
+
+    def test_batch_preview_and_export_do_not_modify_the_study(self):
+        view, _ = self.open_comparison()
+        with patch("tkinter.filedialog.askdirectory", return_value=str(self.folder)):
+            self.assertTrue(view.open_replay_audit())
+        audit = view.audit_dialog
+        deadline = time.monotonic() + 5
+        while audit.report is None and time.monotonic() < deadline:
+            self.root.update()
+            time.sleep(0.01)
+        self.assertIn("1 match", audit.summary.get())
+        self.assertEqual(len(audit.report.selections), 1)
+        report_path = self.folder / "result.csv"
+        with patch("tkinter.filedialog.asksaveasfilename", return_value=str(report_path)):
+            self.assertTrue(audit.save_csv())
+        self.assertIn("control,x_140,RX-left,yes,derated,no", report_path.read_text(encoding="utf-8"))
+        self.assertEqual(view.tree.item("status", "values")[1], "Derated")
+        self.assertEqual(self.app.store.page_jobs().total, 0)
         self.assertFalse(self.errors)
