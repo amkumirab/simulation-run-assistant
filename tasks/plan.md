@@ -290,6 +290,14 @@ from the reduced two-port. Recheck all 42 cases and 14 selections at a declared
 tolerance. At x = +140 mm the recorded left RX wins for both layouts but neither
 meets target. A preferred option is not a switched controller or a safe state.
 
+### WPT-R2c: Browse the WiRoad report's three-layout results
+
+Add a separate read-only import for the report's release CSV. Keep layout,
+pose, receiver, stored pick, target flag, and circuit/native statuses distinct.
+Test all 63 cases and 21 picks against the local report, including combined
+filters and preservation after an invalid import. Keep the legacy study,
+replay, and evidence acceptance unchanged.
+
 ### WPT-R3: Trace each outcome to campaign evidence (after WPT-R1)
 
 Scientific Validation, Reference Validation and Mesh Convergence already

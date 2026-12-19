@@ -6,6 +6,9 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- Read-only WiRoad report browser for three layouts, with filters and separate
+  recorded selection, target, circuit status, and native simulation status
+
 - Fixed-control replay for any recorded Own tuning receiver, with separate
   recorded/replayed results and calculated open-terminal voltages
 - Batch Own tuning replay audit with source checksum matching, recorded-pick

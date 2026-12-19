@@ -498,6 +498,11 @@ the chosen receiver against its source matrix. **Audit Own tuning** checks the
 study in batch, flags missing evidence, and can save a CSV without invoking
 COMSOL. See the [replay and audit guide](docs/WPT_FOURPORT_BUNDLES.md#replay-recorded-own-tuning-operating-points).
 
+Use **Four-port results > Browse WiRoad study** to open the report's
+three-layout CSV. Filter by layout, pose, or receiver, or show only recorded
+selections. This is a separate read-only view, not an extension of the legacy
+study's circuit replay. See the [WiRoad import guide](docs/WPT_FOURPORT_BUNDLES.md#browse-the-three-layout-wiroad-study).
+
 For spatial-field review, open **Runs > Field samples**. Import explicitly
 declared complex-field CSV data, define fixed sensor locations/directions and
 compare named scenarios with an exact saved workspace. These are ideal-axis

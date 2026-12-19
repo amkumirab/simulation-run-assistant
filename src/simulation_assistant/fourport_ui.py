@@ -26,6 +26,7 @@ class FourPortResultsDialog:
         self.bundle = None
         self._poll = None
         self._study_dialog = None
+        self._wiroad_dialog = None
         self.window = tk.Toplevel(parent)
         self.window.title("Stored four-port results")
         self.window.geometry("1040x600")
@@ -51,6 +52,7 @@ class FourPortResultsDialog:
                                         command=self.verify_model, state="disabled")
         self.verify_button.pack(side="left", padx=8)
         ttk.Button(actions, text="Browse stored study", command=self.open_stored_study).pack(side="left")
+        ttk.Button(actions, text="Browse WiRoad study", command=self.open_wiroad_study).pack(side="left", padx=8)
         ttk.Button(actions, text="Close", command=self.window.destroy).pack(side="right")
         details = ttk.Label(body, textvariable=self.details, style="CardText.TLabel", justify="left")
         details.pack(anchor="w", pady=(10, 4), fill="x")
@@ -85,6 +87,15 @@ class FourPortResultsDialog:
         else:
             self._study_dialog.window.lift()
         return self._study_dialog
+
+    def open_wiroad_study(self):
+        from simulation_assistant.wiroad_study_ui import WiRoadStudyDialog
+
+        if self._wiroad_dialog is None or not self._wiroad_dialog.window.winfo_exists():
+            self._wiroad_dialog = WiRoadStudyDialog(self.window)
+        else:
+            self._wiroad_dialog.window.lift()
+        return self._wiroad_dialog
 
     def open_bundle(self) -> bool:
         folder = filedialog.askdirectory(parent=self.window, title="Open a stored four-port bundle")

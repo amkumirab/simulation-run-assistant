@@ -543,6 +543,9 @@ tag or separate release.
     both layouts with the exact source matrix and operating voltage.
   - [x] Extend the replay to all recorded Own tuning receiver cases and verify
     the recorded selections without recomputing them.
+- [x] WPT-R2c: Browse the separate three-layout WiRoad release CSV. Match all
+  63 rows and 21 recorded selections in the installed desktop, check filters
+  and rejected imports, and confirm legacy study loading remains available.
 - [ ] WPT-R3: Link stored results to exact campaign evidence. Test separate stage
   counts, preserved center-RX failures and unknown evidence states.
 - [ ] Checkpoint: Review the imported study end to end with the approved local
@@ -596,3 +599,10 @@ Own tuning cases across Control and Overlap. All 42 cases, including all
 matches and six incomplete cases across the two nominal groups. The full
 CSV retained all 42 rows even with the recorded-pick filter active. No
 source file digests, FEM acceptance decisions, or job records changed.
+
+WPT-R2c verification: all 528 Windows tests passed. The installed desktop
+matched every displayed row and recorded selection against the real report
+table (21 rows and seven picks per layout). Combined filters, row details,
+resize, and retention after an invalid import were verified. The release
+table matched its manifest checksum, and all seven evidence file digests
+remained unchanged.

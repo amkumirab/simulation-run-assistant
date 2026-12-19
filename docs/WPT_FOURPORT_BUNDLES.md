@@ -165,3 +165,28 @@ covering values near zero.
 The audit reads the archive and does not change models, recorded results, or
 the run queue. Treat the exported numerical data as study results when
 deciding whether to share it.
+
+### Browse the three-layout WiRoad study
+
+1. In the desktop app, open **Runs > Four-port results > Browse WiRoad study**.
+2. Choose **Open WiRoad CSV** and select `three_layout_states.csv` from the
+   report's evidence folder. The browser reads only the selected CSV, not
+   sibling files or referenced models.
+3. Filter by **Layout**, **Pose**, or **Receiver**. Enable **Recorded
+   selections only** to show the rows marked by the report. Select a row to
+   see the recorded load, AC efficiency, and frequency. The full report has
+   63 rows and 21 selections across Circular Baseline, Circular Overlap, and
+   Square; the summary always shows the counts in the loaded table.
+
+**Recorded pick**, **Target met**, **Circuit status**, and **Native status**
+are separate. The browser does not rank receivers, interpret native status as
+FEM acceptance, or launch COMSOL. A compatible subset shows only its own rows
+and picks. Blank numeric values display as **Not recorded**. Invalid imports
+leave the last accepted table visible. The legacy **Browse stored study**
+workflow remains separate.
+
+The WiRoad release CSV must be UTF-8 (a BOM is accepted). Required columns
+are `layout`, `pose`, `receiver`, `offline_best`, `target_met`, `status`,
+`native_status`, `load_W`, and `AC_efficiency_percent`. If present,
+`frequency_Hz` is displayed in the detail view. Duplicate receiver rows or
+multiple picks for a layout and pose are rejected.
